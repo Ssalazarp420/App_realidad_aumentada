@@ -2,28 +2,36 @@ import {
   ViroAmbientLight,
   type ViroAnchor,
   ViroARImageMarker,
-  ViroARPlaneSelector,
   ViroARScene,
   ViroBox,
+  type ViroCameraARHitTest,
   ViroDirectionalLight,
   ViroMaterials,
   ViroNode,
+  ViroQuad,
   ViroTrackingStateConstants,
 } from "@reactvision/react-viro";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 
 import { FURNITURE_MARKER } from "@/ar/markers";
 import { LOCAL_CATALOG } from "@/data/catalog.local";
 import { useAppStore } from "@/state/useAppStore";
+import type { Vec3 } from "@/types";
 
 const CUBE_SIZE_M = 0.1;
+const RETICLE_SIZE_M = 0.18;
+/** Cada cuánto se actualiza la retícula, para no re-renderizar en cada frame. */
+const RETICLE_INTERVAL_MS = 66;
+/** Solo se aceptan superficies reales detectadas por ARCore. */
+const SURFACE_HITS = new Set(["ExistingPlaneUsingExtent", "ExistingPlane"]);
 
-// Un material por mueble, hasta tener los modelos 3D (Fase 4).
 ViroMaterials.createMaterials({
-  plane_overlay: {
-    diffuseColor: "rgba(32,138,239,0.35)",
+  reticle: {
+    diffuseTexture: require("@/assets/images/reticle.png"),
     lightingModel: "Constant",
+    blendMode: "Alpha",
   },
+  // Un material por mueble, hasta tener los modelos 3D (Fase 4).
   ...Object.fromEntries(
     LOCAL_CATALOG.map((item) => [
       `item_${item.id}`,
@@ -32,87 +40,80 @@ ViroMaterials.createMaterials({
   ),
 });
 
-/** Objeto provisional (cubo del color del mueble) apoyado en su origen. */
-function PlacedCube({ itemId }: { itemId: string }) {
-  return (
-    <ViroBox
-      position={[0, CUBE_SIZE_M / 2, 0]}
-      scale={[CUBE_SIZE_M, CUBE_SIZE_M, CUBE_SIZE_M]}
-      materials={[`item_${itemId}`]}
-    />
-  );
-}
+const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
- * Escena principal. Un objeto se coloca de dos formas:
- * - Tocando una superficie detectada: queda anclado al plano de ARCore en el
- *   punto tocado (ViroARPlaneSelector).
- * - Apuntando al marcador de imagen: se copia su pose una sola vez y el objeto
- *   queda fijo en el mundo, aunque el marcador salga de la vista.
+ * Escena principal. En modo `placing` una retícula sigue el punto del piso
+ * que está bajo el centro de la pantalla; el botón "Colocar" deja el objeto
+ * ahí, en coordenadas de mundo. También se puede colocar con el marcador.
  */
 export function FurnitureScene() {
-  const mode = useAppStore((s) => s.mode);
-  const placedItemId = useAppStore((s) => s.placedItemId);
-  const placement = useAppStore((s) => s.placement);
-  const planesFound = useAppStore((s) => s.planesFound);
+  const placing = useAppStore((s) => s.mode === "placing");
+  const placedObjects = useAppStore((s) => s.placedObjects);
+  const reticlePosition = useAppStore((s) => s.reticlePosition);
+  const setReticlePosition = useAppStore((s) => s.setReticlePosition);
   const setTrackingReady = useAppStore((s) => s.setTrackingReady);
-  const setPlanesFound = useAppStore((s) => s.setPlanesFound);
   const placeSelectedItem = useAppStore((s) => s.placeSelectedItem);
 
-  const selectorRef = useRef<ViroARPlaneSelector>(null);
+  const lastReticleUpdate = useRef(0);
 
-  const placing = mode === "placing";
+  const onCameraHitTest = ({ hitTestResults }: ViroCameraARHitTest) => {
+    const now = Date.now();
+    if (now - lastReticleUpdate.current < RETICLE_INTERVAL_MS) return;
+    lastReticleUpdate.current = now;
 
-  // Al elegir un mueble nuevo se libera el plano seleccionado antes.
-  useEffect(() => {
-    if (placing) selectorRef.current?.reset();
-  }, [placing]);
+    const hit = hitTestResults.find((r) => SURFACE_HITS.has(r.type));
+    const current = useAppStore.getState().reticlePosition;
+    if (!hit) {
+      if (current) setReticlePosition(null);
+      return;
+    }
+    const position = hit.transform.position as Vec3;
+    if (!current || distance(current, position) > 0.005) setReticlePosition(position);
+  };
 
   const onMarker = (anchor: ViroAnchor) => {
     if (useAppStore.getState().mode !== "placing") return;
-    placeSelectedItem({ kind: "marker", position: anchor.position, rotation: anchor.rotation });
+    placeSelectedItem(anchor.position, anchor.rotation);
   };
 
   return (
     <ViroARScene
       anchorDetectionTypes={["PlanesHorizontal"]}
-      displayPointCloud={planesFound ? undefined : { maxPoints: 200 }}
+      displayPointCloud={placing && !reticlePosition ? { maxPoints: 200 } : undefined}
+      onCameraARHitTest={placing ? onCameraHitTest : undefined}
       onTrackingUpdated={(state) =>
         setTrackingReady(state === ViroTrackingStateConstants.TRACKING_NORMAL)
-      }
-      onAnchorFound={(anchor) => {
-        if (anchor.type === "plane") setPlanesFound(true);
-        selectorRef.current?.handleAnchorFound(anchor);
-      }}
-      onAnchorUpdated={(anchor) => selectorRef.current?.handleAnchorUpdated(anchor)}
-      onAnchorRemoved={(anchor?: ViroAnchor) =>
-        anchor && selectorRef.current?.handleAnchorRemoved(anchor)
       }
     >
       <ViroAmbientLight color="#ffffff" intensity={300} />
       <ViroDirectionalLight color="#ffffff" direction={[0, -1, -0.5]} />
 
-      <ViroARPlaneSelector
-        ref={selectorRef}
-        alignment="HorizontalUpward"
-        material="plane_overlay"
-        disableClickSelection={!placing}
-        onPlaneSelected={() => placeSelectedItem({ kind: "plane" })}
-      >
-        {placement?.kind === "plane" && placedItemId ? <PlacedCube itemId={placedItemId} /> : null}
-      </ViroARPlaneSelector>
+      {placing && reticlePosition ? (
+        <ViroQuad
+          position={reticlePosition}
+          rotation={[-90, 0, 0]}
+          width={RETICLE_SIZE_M}
+          height={RETICLE_SIZE_M}
+          materials={["reticle"]}
+        />
+      ) : null}
+
+      {placedObjects.map((obj) => (
+        <ViroNode key={obj.id} position={obj.position} rotation={obj.rotation}>
+          <ViroBox
+            position={[0, CUBE_SIZE_M / 2, 0]}
+            scale={[CUBE_SIZE_M, CUBE_SIZE_M, CUBE_SIZE_M]}
+            materials={[`item_${obj.itemId}`]}
+          />
+        </ViroNode>
+      ))}
 
       <ViroARImageMarker
         target={FURNITURE_MARKER}
         onAnchorFound={onMarker}
         onAnchorUpdated={onMarker}
       />
-
-      {placement?.kind === "marker" && placedItemId ? (
-        <ViroNode position={placement.position} rotation={placement.rotation}>
-          <PlacedCube itemId={placedItemId} />
-        </ViroNode>
-      ) : null}
     </ViroARScene>
   );
 }

@@ -1,5 +1,4 @@
-import { StyleSheet, Text } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppStore } from "@/state/useAppStore";
@@ -8,8 +7,8 @@ import { useAppStore } from "@/state/useAppStore";
 export function StatusHint() {
   const mode = useAppStore((s) => s.mode);
   const trackingReady = useAppStore((s) => s.trackingReady);
-  const planesFound = useAppStore((s) => s.planesFound);
-  const placedItemId = useAppStore((s) => s.placedItemId);
+  const hasReticle = useAppStore((s) => s.reticlePosition !== null);
+  const hasObjects = useAppStore((s) => s.placedObjects.length > 0);
   const insets = useSafeAreaInsets();
 
   let message: string | null = null;
@@ -18,25 +17,19 @@ export function StatusHint() {
   } else if (!trackingReady) {
     message = "Mueve el teléfono lentamente…";
   } else if (mode === "placing") {
-    message = planesFound
-      ? "Toca una zona azul para colocar el objeto"
-      : "Apunta al piso y muévete despacio para detectarlo";
-  } else if (!placedItemId) {
+    message = hasReticle
+      ? "Mueve el círculo al lugar elegido y pulsa Colocar"
+      : "Apunta al piso y mueve el teléfono de lado a lado";
+  } else if (!hasObjects) {
     message = "Abre el inventario y elige un mueble";
   }
 
   if (!message) return null;
 
   return (
-    <Animated.View
-      key={message}
-      entering={FadeIn.duration(200)}
-      exiting={FadeOut.duration(150)}
-      style={[styles.hint, { bottom: insets.bottom + 110 }]}
-      pointerEvents="none"
-    >
+    <View style={[styles.hint, { bottom: insets.bottom + 110 }]} pointerEvents="none">
       <Text style={styles.text}>{message}</Text>
-    </Animated.View>
+    </View>
   );
 }
 

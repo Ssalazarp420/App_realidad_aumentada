@@ -1,64 +1,71 @@
 import { create } from "zustand";
 
-import type { AppMode, Placement } from "@/types";
+import type { AppMode, PlacedObject, Vec3 } from "@/types";
 
 type AppState = {
   mode: AppMode;
   /** Item del inventario elegido para colocar (modo `placing`). */
   selectedItemId: string | null;
-  /** Item ya colocado en la escena (por ahora uno solo; varios en la Fase 5). */
-  placedItemId: string | null;
-  /** Dónde quedó colocado el item. */
-  placement: Placement | null;
+  /** Objetos ya colocados en la escena. */
+  placedObjects: PlacedObject[];
+  /** Punto del piso bajo el centro de la pantalla, o null si no hay superficie. */
+  reticlePosition: Vec3 | null;
   /** ARCore tiene tracking normal (ya entiende el entorno). */
   trackingReady: boolean;
-  /** ARCore ya detectó al menos una superficie horizontal. */
-  planesFound: boolean;
 
   openInventory: () => void;
   closeInventory: () => void;
   /** Elegir un item del inventario pasa a modo `placing`. */
   selectItem: (itemId: string) => void;
-  /** Fija el item elegido en la escena y vuelve al menú. */
-  placeSelectedItem: (placement: Placement) => void;
+  /** Coloca el item elegido en la pose dada y vuelve al menú. */
+  placeSelectedItem: (position: Vec3, rotation?: Vec3) => void;
+  /** Elimina el último objeto colocado (la selección llega en la Fase 6). */
+  removeLastObject: () => void;
   /** Vuelve a `menu` desde cualquier modo y limpia la selección. */
   backToMenu: () => void;
+  setReticlePosition: (position: Vec3 | null) => void;
   setTrackingReady: (ready: boolean) => void;
-  setPlanesFound: (found: boolean) => void;
   /** Estado inicial al entrar a la pantalla AR. */
   resetSession: () => void;
 };
+
+let nextId = 1;
 
 /** Estado global de la pantalla AR; reemplaza al GameManager del curso. */
 export const useAppStore = create<AppState>()((set) => ({
   mode: "menu",
   selectedItemId: null,
-  placedItemId: null,
-  placement: null,
+  placedObjects: [],
+  reticlePosition: null,
   trackingReady: false,
-  planesFound: false,
 
   openInventory: () => set({ mode: "inventory" }),
   closeInventory: () => set({ mode: "menu" }),
-  selectItem: (itemId) =>
-    set({ mode: "placing", selectedItemId: itemId, placedItemId: null, placement: null }),
-  placeSelectedItem: (placement) =>
-    set((s) => ({
-      mode: "menu",
-      placedItemId: s.selectedItemId,
-      placement,
-      selectedItemId: null,
-    })),
-  backToMenu: () => set({ mode: "menu", selectedItemId: null }),
+  selectItem: (itemId) => set({ mode: "placing", selectedItemId: itemId, reticlePosition: null }),
+  placeSelectedItem: (position, rotation = [0, 0, 0]) =>
+    set((s) =>
+      s.selectedItemId
+        ? {
+            mode: "menu",
+            selectedItemId: null,
+            reticlePosition: null,
+            placedObjects: [
+              ...s.placedObjects,
+              { id: String(nextId++), itemId: s.selectedItemId, position, rotation },
+            ],
+          }
+        : {}
+    ),
+  removeLastObject: () => set((s) => ({ placedObjects: s.placedObjects.slice(0, -1) })),
+  backToMenu: () => set({ mode: "menu", selectedItemId: null, reticlePosition: null }),
+  setReticlePosition: (reticlePosition) => set({ reticlePosition }),
   setTrackingReady: (trackingReady) => set({ trackingReady }),
-  setPlanesFound: (planesFound) => set({ planesFound }),
   resetSession: () =>
     set({
       mode: "menu",
       selectedItemId: null,
-      placedItemId: null,
-      placement: null,
+      placedObjects: [],
+      reticlePosition: null,
       trackingReady: false,
-      planesFound: false,
     }),
 }));

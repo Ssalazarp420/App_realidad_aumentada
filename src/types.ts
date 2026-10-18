@@ -18,15 +18,16 @@ export type CatalogItem = {
  */
 export type AppMode = "menu" | "inventory" | "placing" | "editing";
 
+export type Vec3 = [number, number, number];
+
 /**
- * Dónde quedó colocado un objeto:
- * - `plane`: anclado a un plano de ARCore en el punto tocado.
- * - `marker`: pose del marcador copiada en coordenadas de mundo.
+ * Un objeto colocado en la escena. La pose está en coordenadas de mundo de
+ * ARCore, que no se mueven cuando ARCore recalcula o fusiona planos.
  */
-export type Placement =
-  | { kind: "plane" }
-  | {
-      kind: "marker";
-      position: [number, number, number];
-      rotation: [number, number, number];
-    };
+export type PlacedObject = {
+  id: string;
+  itemId: string;
+  position: Vec3;
+  /** Rotación en grados (solo la usa el marcador, que puede estar inclinado). */
+  rotation: Vec3;
+};

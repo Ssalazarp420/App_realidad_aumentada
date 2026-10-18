@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LOCAL_CATALOG } from "@/data/catalog.local";
@@ -16,17 +15,13 @@ export function PlacingBanner() {
   if (mode !== "placing" || !item) return null;
 
   return (
-    <Animated.View
-      entering={FadeInUp.duration(200)}
-      exiting={FadeOutUp.duration(150)}
-      style={[styles.banner, { top: insets.top + 64 }]}
-    >
+    <View style={[styles.banner, { top: insets.top + 64 }]}>
       <View style={[styles.dot, { backgroundColor: item.color }]}>
         <Text>{item.emoji}</Text>
       </View>
       <View style={styles.texts}>
         <Text style={styles.title}>{item.name}</Text>
-        <Text style={styles.hint}>Toca el piso o apunta al marcador</Text>
+        <Text style={styles.hint}>Usa el círculo del piso o el marcador</Text>
       </View>
       <Pressable
         accessibilityRole="button"
@@ -36,7 +31,7 @@ export function PlacingBanner() {
       >
         <Text style={styles.cancelText}>Cancelar</Text>
       </Pressable>
-    </Animated.View>
+    </View>
   );
 }
 

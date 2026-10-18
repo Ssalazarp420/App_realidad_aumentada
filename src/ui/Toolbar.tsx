@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppStore } from "@/state/useAppStore";
@@ -33,27 +32,48 @@ function ToolButton({ icon, label, onPress, disabled, primary }: ToolButtonProps
   );
 }
 
-/** Barra inferior de la pantalla AR. Se oculta mientras el inventario está abierto. */
+/**
+ * Barra inferior de la pantalla AR. Se oculta mientras el inventario está
+ * abierto. En modo `placing` el botón central pasa a ser "Colocar".
+ *
+ * Nota: sin animaciones `entering`/`exiting` de Reanimated; en 4.5.1 causan
+ * crashes nativos en Android (ver BITACORA).
+ */
 export function Toolbar() {
   const mode = useAppStore((s) => s.mode);
+  const reticlePosition = useAppStore((s) => s.reticlePosition);
+  const hasObjects = useAppStore((s) => s.placedObjects.length > 0);
   const openInventory = useAppStore((s) => s.openInventory);
+  const placeSelectedItem = useAppStore((s) => s.placeSelectedItem);
+  const removeLastObject = useAppStore((s) => s.removeLastObject);
   const insets = useSafeAreaInsets();
 
   if (mode === "inventory") return null;
 
   return (
-    <Animated.View
-      entering={FadeInDown.duration(200)}
-      exiting={FadeOutDown.duration(150)}
-      style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}
-    >
+    <View style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
       <View style={styles.row}>
-        {/* Se habilitan en las fases 7 (foto) y 6 (eliminar). */}
+        {/* Se habilita en la Fase 7. */}
         <ToolButton icon="📷" label="Foto" onPress={() => {}} disabled />
-        <ToolButton icon="＋" label="Inventario" onPress={openInventory} primary />
-        <ToolButton icon="🗑" label="Eliminar" onPress={() => {}} disabled={mode !== "editing"} />
+        {mode === "placing" ? (
+          <ToolButton
+            icon="✓"
+            label="Colocar"
+            primary
+            disabled={!reticlePosition}
+            onPress={() => reticlePosition && placeSelectedItem(reticlePosition)}
+          />
+        ) : (
+          <ToolButton icon="＋" label="Inventario" onPress={openInventory} primary />
+        )}
+        <ToolButton
+          icon="🗑"
+          label="Deshacer"
+          onPress={removeLastObject}
+          disabled={!hasObjects || mode === "placing"}
+        />
       </View>
-    </Animated.View>
+    </View>
   );
 }
 
