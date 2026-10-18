@@ -42,7 +42,8 @@ export const useAppStore = create<AppState>()((set) => ({
   openInventory: () => set({ mode: "inventory" }),
   closeInventory: () => set({ mode: "menu" }),
   selectItem: (itemId) => set({ mode: "placing", selectedItemId: itemId, reticlePosition: null }),
-  placeSelectedItem: (position, rotation = [0, 0, 0]) =>
+  placeSelectedItem: (position, rotation = [0, 0, 0]) => {
+    if (__DEV__) console.log(`[AR] colocar en ${position.map((v) => v.toFixed(2)).join(", ")}`);
     set((s) =>
       s.selectedItemId
         ? {
@@ -55,17 +56,20 @@ export const useAppStore = create<AppState>()((set) => ({
             ],
           }
         : {}
-    ),
+    );
+  },
   removeLastObject: () => set((s) => ({ placedObjects: s.placedObjects.slice(0, -1) })),
   backToMenu: () => set({ mode: "menu", selectedItemId: null, reticlePosition: null }),
   setReticlePosition: (reticlePosition) => set({ reticlePosition }),
   setTrackingReady: (trackingReady) => set({ trackingReady }),
-  resetSession: () =>
+  resetSession: () => {
+    if (__DEV__) console.log("[AR] reinicio de sesión (se borran los objetos)");
     set({
       mode: "menu",
       selectedItemId: null,
       placedObjects: [],
       reticlePosition: null,
       trackingReady: false,
-    }),
+    });
+  },
 }));

@@ -40,6 +40,8 @@ ViroMaterials.createMaterials({
   ),
 });
 
+const TRACKING_NAMES: Record<number, string> = { 1: "UNAVAILABLE", 2: "LIMITED", 3: "NORMAL" };
+
 const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
@@ -82,9 +84,10 @@ export function FurnitureScene() {
       anchorDetectionTypes={["PlanesHorizontal"]}
       displayPointCloud={placing && !reticlePosition ? { maxPoints: 200 } : undefined}
       onCameraARHitTest={placing ? onCameraHitTest : undefined}
-      onTrackingUpdated={(state) =>
-        setTrackingReady(state === ViroTrackingStateConstants.TRACKING_NORMAL)
-      }
+      onTrackingUpdated={(state, reason) => {
+        if (__DEV__) console.log(`[AR] tracking ${TRACKING_NAMES[state] ?? state} (reason ${reason})`);
+        setTrackingReady(state === ViroTrackingStateConstants.TRACKING_NORMAL);
+      }}
     >
       <ViroAmbientLight color="#ffffff" intensity={300} />
       <ViroDirectionalLight color="#ffffff" direction={[0, -1, -0.5]} />

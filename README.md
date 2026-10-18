@@ -6,11 +6,11 @@ Construida con React Native + Expo + ViroReact (ARCore), con el catálogo en Sup
 
 ## Documentación
 
-| Documento                                    | Contenido                                     |
-| -------------------------------------------- | --------------------------------------------- |
-| [docs/PLAN.md](docs/PLAN.md)                 | Fases de desarrollo y tareas                  |
-| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Tecnologías, decisiones, entorno y estructura |
-| [docs/BITACORA.md](docs/BITACORA.md)         | Registro de cada sesión de trabajo            |
+| Documento                                    | Contenido                                              |
+| -------------------------------------------- | ------------------------------------------------------ |
+| [docs/PLAN.md](docs/PLAN.md)                 | Fases de desarrollo y tareas                           |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Tecnologías, decisiones, entorno y estructura          |
+| [docs/BITACORA.md](docs/BITACORA.md)         | Registro de cada sesión de trabajo                     |
 | [docs/GUIA_USO.md](docs/GUIA_USO.md)         | Cómo usar la app: escanear, colocar, superficies y luz |
 
 ## Desarrollo diario
@@ -22,6 +22,8 @@ adb connect 192.168.1.47:<puerto nuevo>   # el puerto lo muestra "Depuración in
 adb reverse tcp:8081 tcp:8081
 npx expo start --dev-client --localhost
 ```
+
+Si la app muestra una pantalla de Expo con una lista de servidores, elige http://localhost:8081.
 
 Detalle del ciclo de desarrollo (cuándo recompilar, solución para MIUI): [ARQUITECTURA §6.2.1](docs/ARQUITECTURA.md).
 
