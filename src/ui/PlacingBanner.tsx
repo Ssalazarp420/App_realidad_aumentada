@@ -26,7 +26,7 @@ export function PlacingBanner() {
       </View>
       <View style={styles.texts}>
         <Text style={styles.title}>{item.name}</Text>
-        <Text style={styles.hint}>Apunta al piso para colocarlo</Text>
+        <Text style={styles.hint}>Toca el piso o apunta al marcador</Text>
       </View>
       <Pressable
         accessibilityRole="button"

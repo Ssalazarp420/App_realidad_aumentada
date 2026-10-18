@@ -4,24 +4,28 @@ import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { HelloCubeScene } from "@/ar/HelloCubeScene";
+import { FurnitureScene } from "@/ar/FurnitureScene";
 import { useAppStore } from "@/state/useAppStore";
 import { InventoryPanel } from "@/ui/InventoryPanel";
 import { PlacingBanner } from "@/ui/PlacingBanner";
+import { StatusHint } from "@/ui/StatusHint";
 import { Toolbar } from "@/ui/Toolbar";
 
 export default function ARScreen() {
   const insets = useSafeAreaInsets();
-  const backToMenu = useAppStore((s) => s.backToMenu);
+  const resetSession = useAppStore((s) => s.resetSession);
 
-  // Cada vez que se entra a la pantalla AR se empieza desde el menú.
-  useEffect(() => backToMenu, [backToMenu]);
+  // Cada vez que se entra a la pantalla AR se empieza desde cero.
+  useEffect(() => {
+    resetSession();
+    return resetSession;
+  }, [resetSession]);
 
   return (
     <View style={styles.container}>
       <ViroARSceneNavigator
         autofocus
-        initialScene={{ scene: HelloCubeScene }}
+        initialScene={{ scene: FurnitureScene }}
         style={styles.container}
       />
 
@@ -35,6 +39,7 @@ export default function ARScreen() {
       </Pressable>
 
       <PlacingBanner />
+      <StatusHint />
       <Toolbar />
       <InventoryPanel />
     </View>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marcador AR</title>
+<style>
+  :root { --bg: #f4f4f6; --fg: #111; --muted: #555; --accent: #208AEF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  p { margin: 0; color: var(--muted); }
+  .calib { display: grid; gap: 10px; padding: 12px; background: #fff; border-radius: 12px; }
+  .card { height: 54px; border: 2px dashed var(--accent); border-radius: 6px;
+          display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 13px; }
+  input[type=range] { width: 100%; }
+  .marker-wrap { display: flex; justify-content: center; padding: 24px; background: #fff; border-radius: 12px; }
+  #marker { display: block; image-rendering: auto; }
+  button { justify-self: start; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+  body.focus .calib, body.focus h1, body.focus > main > p { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Marcador AR Furniture: 15 cm reales en pantalla</h1>
+  <p>1. Apoya una tarjeta bancaria sobre el recuadro azul y mueve el control hasta que tengan el mismo ancho (85,6 mm).
+     2. Pulsa "Solo marcador" y apunta el teléfono a la pantalla.</p>
+
+  <section class="calib">
+    <div class="card" id="card">tarjeta: 85,6 mm</div>
+    <input type="range" id="ppmm" min="2" max="8" step="0.01" aria-label="Píxeles por milímetro">
+    <span id="info"></span>
+    <button id="focus">Solo marcador</button>
+  </section>
+
+  <div class="marker-wrap">
+    <img id="marker" src="../assets/markers/marker.png" alt="Marcador AR">
+  </div>
+</main>
+<script>
+  const CARD_MM = 85.6, MARKER_MM = 150;
+  const slider = document.getElementById("ppmm");
+  const card = document.getElementById("card");
+  const marker = document.getElementById("marker");
+  const info = document.getElementById("info");
+
+  let saved = null;
+  try { saved = localStorage.getItem("ppmm"); } catch (e) {}
+  slider.value = saved || (96 / 25.4).toFixed(2);
+
+  function apply() {
+    const ppmm = parseFloat(slider.value);
+    card.style.width = (CARD_MM * ppmm) + "px";
+    marker.style.width = marker.style.height = (MARKER_MM * ppmm) + "px";
+    info.textContent = ppmm.toFixed(2) + " px/mm · marcador de " + Math.round(MARKER_MM * ppmm) + " px";
+    try { localStorage.setItem("ppmm", slider.value); } catch (e) {}
+  }
+  slider.addEventListener("input", apply);
+  document.getElementById("focus").addEventListener("click", () => document.body.classList.add("focus"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("focus"); });
+  apply();
+</script>
+</body>
+</html>
