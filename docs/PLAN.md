@@ -10,7 +10,7 @@ App de realidad aumentada para Android, publicable en Google Play. Rehace en otr
 - Cargar el catálogo de muebles desde Supabase sin publicar una versión nueva.
 
 Este archivo dice **qué falta hacer**.
-**Con qué** se construye está en [ARQUITECTURA](ARQUITECTURA.md); **qué se hizo y cuándo**, en la [BITACORA](BITACORA.md).
+**Con qué** se construye está en [ARQUITECTURA](ARQUITECTURA.md); **qué se hizo y cuándo**, en la [BITACORA](BITACORA.md); **cómo se usa**, en la [GUIA_USO](GUIA_USO.md).
 
 ---
 
@@ -92,6 +92,7 @@ Dispositivo de pruebas: **Xiaomi Redmi Note 11** (`2201117TL`, Android 13, ARCor
 
 ### Fase 9 — Calidad y publicación en Play Store
 - [ ] Ícono, *splash screen* y nombre final.
+- [ ] **Tutorial inicial dentro de la app** basado en [GUIA_USO](GUIA_USO.md): moverse de lado a lado (no girar en el sitio), superficies con textura, buena luz. Se muestra la primera vez y queda accesible desde un botón de ayuda. Puede incluir una animación del movimiento correcto.
 - [ ] Decidir ARCore `required` vs `optional`. Con `required`, hace falta un *config plugin* propio que cambie el `meta-data` `com.google.ar.core` y agregue `uses-feature android.hardware.camera.ar`, ejecutado después del plugin de Viro.
 - [ ] Probar en al menos 2 dispositivos y con poca luz; revisar el consumo de memoria con varios modelos.
 - [ ] Tests de la lógica del store y del catálogo (`jest`).

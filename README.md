@@ -11,6 +11,7 @@ Construida con React Native + Expo + ViroReact (ARCore), con el catálogo en Sup
 | [docs/PLAN.md](docs/PLAN.md)                 | Fases de desarrollo y tareas                  |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Tecnologías, decisiones, entorno y estructura |
 | [docs/BITACORA.md](docs/BITACORA.md)         | Registro de cada sesión de trabajo            |
+| [docs/GUIA_USO.md](docs/GUIA_USO.md)         | Cómo usar la app: escanear, colocar, superficies y luz |
 
 ## Desarrollo diario
 

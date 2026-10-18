@@ -214,7 +214,7 @@ App_realidad_aumentada/
 ├── assets/images/          # Ícono y splash                       ✅
 ├── assets/models/          # .glb locales                        🕓
 ├── assets/thumbnails/                                           🕓
-├── docs/                   # PLAN · ARQUITECTURA · BITACORA       ✅
+├── docs/                   # PLAN · ARQUITECTURA · BITACORA · GUIA_USO · marcador ✅
 ├── android/                # Generado por prebuild (fuera de git)
 ├── .claude/settings.json   # Activa el plugin oficial de Expo para Claude Code ✅
 ├── .vscode/                # Extensiones recomendadas + ajustes   ✅
