@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FurnitureScene } from "@/ar/FurnitureScene";
 import { useAppStore } from "@/state/useAppStore";
+import { CenterControls } from "@/ui/CenterControls";
 import { InventoryPanel } from "@/ui/InventoryPanel";
 import { PlacingBanner } from "@/ui/PlacingBanner";
 import { StatusHint } from "@/ui/StatusHint";
@@ -38,6 +39,7 @@ export default function ARScreen() {
         <Text style={styles.backText}>← Volver</Text>
       </Pressable>
 
+      <CenterControls />
       <PlacingBanner />
       <StatusHint />
       <Toolbar />
