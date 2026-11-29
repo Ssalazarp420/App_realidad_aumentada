@@ -13,10 +13,9 @@ export type CatalogItem = {
  * Estados de la pantalla AR (equivalen a los eventos del GameManager del curso):
  * - `menu`: vista AR con la toolbar.
  * - `inventory`: panel de inventario abierto.
- * - `placing`: se eligió un item y se está buscando dónde colocarlo.
  * - `editing`: hay un objeto colocado seleccionado (mover/rotar/eliminar).
  */
-export type AppMode = "menu" | "inventory" | "placing" | "editing";
+export type AppMode = "menu" | "inventory" | "editing";
 
 export type Vec3 = [number, number, number];
 
@@ -38,12 +37,12 @@ export type ARCenter = {
   planeLocalPosition: Vec3 | null;
 };
 
-/** Un objeto colocado en la escena, con su pose relativa al centro. */
+/** El mueble colocado (solo hay uno a la vez), con su pose relativa al centro. */
 export type PlacedObject = {
   id: string;
   itemId: string;
   /** Desplazamiento respecto al centro, en metros. */
   position: Vec3;
-  /** Rotación en grados (solo la usa el marcador, que puede estar inclinado). */
+  /** Rotación en grados (para ajustarlo en la Fase 6). */
   rotation: Vec3;
 };

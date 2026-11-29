@@ -9,7 +9,7 @@ export function StatusHint() {
   const trackingReady = useAppStore((s) => s.trackingReady);
   const hasReticle = useAppStore((s) => s.reticlePosition !== null);
   const hasCenter = useAppStore((s) => s.center !== null);
-  const hasObjects = useAppStore((s) => s.placedObjects.length > 0);
+  const hasObject = useAppStore((s) => s.placedObject !== null);
   const insets = useSafeAreaInsets();
 
   let message: string | null = null;
@@ -21,11 +21,7 @@ export function StatusHint() {
     message = hasReticle
       ? "Apunta al punto elegido y pulsa Fijar centro"
       : "Apunta al piso y mueve el teléfono de lado a lado";
-  } else if (mode === "placing") {
-    message = hasReticle
-      ? "Mueve el círculo al lugar elegido y pulsa Colocar"
-      : "Apunta al piso y mueve el teléfono de lado a lado";
-  } else if (!hasObjects) {
+  } else if (!hasObject) {
     message = "Abre el inventario y elige un mueble";
   }
 

@@ -8,7 +8,6 @@ import { FurnitureScene } from "@/ar/FurnitureScene";
 import { useAppStore } from "@/state/useAppStore";
 import { CenterControls } from "@/ui/CenterControls";
 import { InventoryPanel } from "@/ui/InventoryPanel";
-import { PlacingBanner } from "@/ui/PlacingBanner";
 import { StatusHint } from "@/ui/StatusHint";
 import { Toolbar } from "@/ui/Toolbar";
 
@@ -40,7 +39,6 @@ export default function ARScreen() {
       </Pressable>
 
       <CenterControls />
-      <PlacingBanner />
       <StatusHint />
       <Toolbar />
       <InventoryPanel />

@@ -1,6 +1,12 @@
 import { ViroARTrackingTargets } from "@reactvision/react-viro";
 
-/** Nombre del marcador registrado en ARCore (Augmented Images). */
+/**
+ * Nombre del marcador registrado en ARCore (Augmented Images).
+ *
+ * Desactivado por ahora: montar `ViroARImageMarker` reconfigura la sesión de
+ * ARCore y le suma carga en cada frame (ver BITACORA). Nadie importa este
+ * módulo hasta que se retome.
+ */
 export const FURNITURE_MARKER = "furnitureMarker";
 
 /**

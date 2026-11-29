@@ -1,7 +1,6 @@
 import {
   ViroAmbientLight,
   type ViroAnchor,
-  ViroARImageMarker,
   ViroARPlane,
   ViroARScene,
   ViroBox,
@@ -16,7 +15,6 @@ import {
 } from "@reactvision/react-viro";
 import { useEffect, useRef, useState } from "react";
 
-import { FURNITURE_MARKER } from "@/ar/markers";
 import { distance, worldToLocal } from "@/ar/math";
 import { LOCAL_CATALOG } from "@/data/catalog.local";
 import { useAppStore } from "@/state/useAppStore";
@@ -24,6 +22,7 @@ import type { Vec3 } from "@/types";
 
 const CUBE_SIZE_M = 0.1;
 const RETICLE_SIZE_M = 0.18;
+const RETICLE_LIFT_M = 0.01;
 const CENTER_SIZE_M = 0.3;
 /** Separación entre los puntos de la "base" que marca los planos. */
 const DOT_SPACING_M = 0.06;
@@ -186,19 +185,17 @@ function CenterComparison() {
  * 2. "Fijar centro" crea ahí un Anchor de ARCore. ARCore corrige la pose del
  *    ancla cuando refina su mapa, así que el centro se queda en el mismo punto
  *    real aunque el usuario camine por la sala y vuelva.
- * 3. Los muebles se colocan con la retícula o el marcador y se guardan
- *    relativos al centro, de modo que siguen sus correcciones.
+ * 3. El mueble elegido en el inventario aparece sobre el centro y es hijo de
+ *    su nodo, así que sigue las correcciones del ancla.
  */
 export function FurnitureScene() {
-  const mode = useAppStore((s) => s.mode);
   const center = useAppStore((s) => s.center);
-  const placedObjects = useAppStore((s) => s.placedObjects);
+  const placedObject = useAppStore((s) => s.placedObject);
   const reticlePosition = useAppStore((s) => s.reticlePosition);
   const setReticlePosition = useAppStore((s) => s.setReticlePosition);
   const setTrackingReady = useAppStore((s) => s.setTrackingReady);
   const setCenter = useAppStore((s) => s.setCenter);
   const updateCenterPosition = useAppStore((s) => s.updateCenterPosition);
-  const placeSelectedItem = useAppStore((s) => s.placeSelectedItem);
 
   const sceneRef = useRef<ViroARScene>(null);
   const lastReticleUpdate = useRef(0);
@@ -206,8 +203,8 @@ export function FurnitureScene() {
   const lastCorrectionLog = useRef(0);
   const [planes, setPlanes] = useState(() => new Map<string, ViroAnchor>());
 
-  // Mientras se busca dónde fijar el centro o dónde colocar un mueble.
-  const aiming = !center || mode === "placing";
+  // Mientras se busca dónde fijar el centro.
+  const aiming = !center;
 
   const pinCenter = async () => {
     const scene = sceneRef.current;
@@ -305,11 +302,6 @@ export function FurnitureScene() {
     }
   };
 
-  const onMarker = (anchor: ViroAnchor) => {
-    if (useAppStore.getState().mode !== "placing") return;
-    placeSelectedItem(anchor.position, anchor.rotation);
-  };
-
   return (
     <ViroARScene
       ref={sceneRef}
@@ -337,7 +329,9 @@ export function FurnitureScene() {
 
       {aiming && reticlePosition ? (
         <ViroQuad
-          position={reticlePosition}
+          // Un poco por encima de los puntos para que no quede tapada cuando
+          // ARCore superpone planos.
+          position={[reticlePosition[0], reticlePosition[1] + RETICLE_LIFT_M, reticlePosition[2]]}
           rotation={[-90, 0, 0]}
           width={RETICLE_SIZE_M}
           height={RETICLE_SIZE_M}
@@ -354,28 +348,23 @@ export function FurnitureScene() {
             height={CENTER_SIZE_M}
             materials={["center"]}
           />
-          {placedObjects.map((obj) => (
-            <ViroNode key={obj.id} position={obj.position} rotation={obj.rotation}>
+          {placedObject ? (
+            <ViroNode
+              key={placedObject.id}
+              position={placedObject.position}
+              rotation={placedObject.rotation}
+            >
               <ViroBox
                 position={[0, CUBE_SIZE_M / 2, 0]}
                 scale={[CUBE_SIZE_M, CUBE_SIZE_M, CUBE_SIZE_M]}
-                materials={[`item_${obj.itemId}`]}
+                materials={[`item_${placedObject.itemId}`]}
               />
             </ViroNode>
-          ))}
+          ) : null}
         </ViroNode>
       ) : null}
 
       {__DEV__ ? <CenterComparison /> : null}
-
-      {/* Buscar el marcador en cada frame le cuesta CPU a ARCore: solo al colocar. */}
-      {mode === "placing" ? (
-        <ViroARImageMarker
-          target={FURNITURE_MARKER}
-          onAnchorFound={onMarker}
-          onAnchorUpdated={onMarker}
-        />
-      ) : null}
     </ViroARScene>
   );
 }

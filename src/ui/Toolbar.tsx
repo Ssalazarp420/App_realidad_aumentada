@@ -37,7 +37,7 @@ function ToolButton({ icon, label, onPress, disabled, primary }: ToolButtonProps
 /**
  * Barra inferior de la pantalla AR. Se oculta mientras el inventario está
  * abierto. El botón central es "Fijar centro" hasta que haya un centro
- * anclado, luego "Inventario", y "Colocar" en modo `placing`.
+ * anclado y luego "Inventario".
  *
  * Nota: sin animaciones `entering`/`exiting` de Reanimated; en 4.5.1 causan
  * crashes nativos en Android (ver BITACORA).
@@ -47,10 +47,9 @@ export function Toolbar() {
   const reticlePosition = useAppStore((s) => s.reticlePosition);
   const trackingReady = useAppStore((s) => s.trackingReady);
   const hasCenter = useAppStore((s) => s.center !== null);
-  const hasObjects = useAppStore((s) => s.placedObjects.length > 0);
+  const hasObject = useAppStore((s) => s.placedObject !== null);
   const openInventory = useAppStore((s) => s.openInventory);
-  const placeSelectedItem = useAppStore((s) => s.placeSelectedItem);
-  const removeLastObject = useAppStore((s) => s.removeLastObject);
+  const removeObject = useAppStore((s) => s.removeObject);
   const insets = useSafeAreaInsets();
   const [pinning, setPinning] = useState(false);
 
@@ -78,22 +77,14 @@ export function Toolbar() {
             disabled={!reticlePosition || !trackingReady || pinning}
             onPress={pinCenter}
           />
-        ) : mode === "placing" ? (
-          <ToolButton
-            icon="✓"
-            label="Colocar"
-            primary
-            disabled={!reticlePosition}
-            onPress={() => reticlePosition && placeSelectedItem(reticlePosition)}
-          />
         ) : (
           <ToolButton icon="＋" label="Inventario" onPress={openInventory} primary />
         )}
         <ToolButton
           icon="🗑"
-          label="Deshacer"
-          onPress={removeLastObject}
-          disabled={!hasObjects || mode === "placing"}
+          label="Quitar"
+          onPress={removeObject}
+          disabled={!hasObject}
         />
       </View>
     </View>

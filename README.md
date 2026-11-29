@@ -12,6 +12,7 @@ Construida con React Native + Expo + ViroReact (ARCore), con el catálogo en Sup
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Tecnologías, decisiones, entorno y estructura          |
 | [docs/BITACORA.md](docs/BITACORA.md)         | Registro de cada sesión de trabajo                     |
 | [docs/GUIA_USO.md](docs/GUIA_USO.md)         | Cómo usar la app: escanear, colocar, superficies y luz |
+| [docs/AGENTES.md](docs/AGENTES.md)           | Agentes, skills y hooks de Claude Code: qué hacen y por qué |
 
 ## Desarrollo diario
 
